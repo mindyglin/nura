@@ -4,7 +4,20 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Nura — Wellness Tracker</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌿</text></svg>">
+<link rel="icon" type="image/png" href="icons/favicon-64.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#F2F5F0">
+<meta name="description" content="A gentle wellness tracker for your physical, mental, intellectual and creative habits.">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Nura">
+<script>
+// PWA: register the service worker and remember the install prompt so the app can offer an Install button
+if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(err=>console.log('Service worker registration failed:',err))})}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__nuraInstallPrompt=e;window.dispatchEvent(new Event('nura-installable'))});
+</script>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700;9..144,800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
@@ -61,6 +74,9 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:#F2F5F0;color:#2A332A
 .hero-sun-beams{position:absolute;inset:0;border-radius:9999px;animation:sunbeam-spin 18s linear infinite}
 .hero-sun-beams span{position:absolute;left:50%;top:50%;width:4px;height:26px;margin-left:-2px;margin-top:-54px;border-radius:9999px;background:linear-gradient(180deg,rgba(255,250,225,0.95) 0%,rgba(246,199,92,0.82) 45%,rgba(246,199,92,0) 100%);box-shadow:0 0 12px rgba(246,199,92,0.35)}
 .hero-sun-halo{position:absolute;inset:12px;border-radius:9999px;background:radial-gradient(circle,rgba(255,238,166,0.35) 0%,rgba(255,238,166,0.12) 45%,rgba(255,238,166,0) 72%);filter:blur(2px);animation:orb-pulse 6s ease-in-out infinite}
+.hero-orbit{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);overflow:visible;pointer-events:none}
+.hero-orbit-front{z-index:2}
+.hero-sun-core{z-index:1}
 .auth-shell{background:radial-gradient(circle at top,#fff8dc 0%,#edf1ea 38%,#f2f5f0 100%)}
 
 ::-webkit-scrollbar{width:3px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:#C5CFC0;border-radius:3px}
@@ -825,6 +841,35 @@ function DrinkPicker({value,onChange}){
     </div>
   );
 }
+// Nura's sun logo with a small glowing orb in orbit (matches the app icon)
+function HeroSun(){
+  return(
+    <div className="hero-sun" aria-hidden="true">
+      <div className="hero-sun-halo"/>
+      <svg className="hero-orbit" viewBox="-80 -80 160 160" width="160" height="160">
+        <ellipse rx="68" ry="24" transform="rotate(-24)" fill="none" stroke="#E2B65A" strokeOpacity="0.5" strokeWidth="1"/>
+      </svg>
+      <div className="hero-sun-core"/>
+      <svg className="hero-orbit hero-orbit-front" viewBox="-80 -80 160 160" width="160" height="160">
+        <defs>
+          <radialGradient id="heroOrbGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0" stopColor="#FFFBEA"/>
+            <stop offset="0.35" stopColor="#F5C95E" stopOpacity="0.95"/>
+            <stop offset="1" stopColor="#F5C95E" stopOpacity="0"/>
+          </radialGradient>
+        </defs>
+        <g transform="rotate(-24)">
+          <g>
+            <circle r="10" fill="url(#heroOrbGlow)"/>
+            <circle r="3.4" fill="#FFF6D2"/>
+            <animateMotion dur="9s" repeatCount="indefinite" path="M-68 0 A68 24 0 1 1 68 0 A68 24 0 1 1 -68 0"/>
+          </g>
+        </g>
+      </svg>
+    </div>
+  );
+}
+
 function AuthGate({screenMode='password',authNotice='',onResetComplete,onBack=null,reason=''}){
   const[email,setEmail]=useState('');
   const[password,setPassword]=useState('');
@@ -924,11 +969,7 @@ function AuthGate({screenMode='password',authNotice='',onResetComplete,onBack=nu
         {onBack&&<button onClick={onBack} className="text-xs text-inkMuted hover:text-ink font-medium mb-2">← Keep exploring without an account</button>}
         {reason&&mode!=='reset'&&<Card className="mb-4 !bg-sageLight/50 !border-sage/20"><p className="text-sm font-semibold text-sageDark">Create a free account to unlock this</p><p className="text-xs text-inkSoft mt-1">{reason} Everything you've logged so far comes with you.</p></Card>}
         <div className="text-center mb-6">
-          <div className="hero-sun" aria-hidden="true">
-            <div className="hero-sun-halo"/>
-            <div className="hero-sun-beams">{Array.from({length:12}).map((_,i)=><span key={i} style={{transform:`rotate(${i*30}deg)`}}/>)}</div>
-            <div className="hero-sun-core"/>
-          </div>
+          <HeroSun/>
           <h1 className="font-heading text-4xl font-bold text-ink">Nura</h1>
           <p className="font-heading text-lg text-inkSoft italic mt-2">Your life, in motion</p>
           <p className="text-sm text-inkMuted mt-3">{mode==='reset'?'Choose a new password to finish resetting your account.':'Sign in with a password for the smoothest repeat login, or use a magic link when you want a one-tap email sign-in.'}</p>
@@ -1024,13 +1065,7 @@ function WelcomePage({profiles,onSelect,onCreate}){
       <div className="relative z-10 w-full max-w-md animate-slide-up">
         {/* Branding */}
         <div className="text-center mb-8">
-          <div className="hero-sun" aria-hidden="true">
-            <div className="hero-sun-halo"/>
-            <div className="hero-sun-beams">
-              {Array.from({length:12}).map((_,i)=><span key={i} style={{transform:`rotate(${i*30}deg)`}}/>)}
-            </div>
-            <div className="hero-sun-core"/>
-          </div>
+          <HeroSun/>
           <h1 className="font-heading text-4xl font-bold text-ink mb-2">Nura</h1>
           <p className="font-heading text-lg text-inkSoft italic">Your life, in motion</p>
           <p className="text-inkMuted text-sm mt-3 max-w-xs mx-auto">A beautiful accountability system for your well-being.</p>
@@ -1533,6 +1568,26 @@ function App(){
   const[usedMagicLink,setUsedMagicLink]=useState(false);
   const[passwordHasBeenSet,setPasswordHasBeenSet]=useState(false);
   const[authReason,setAuthReason]=useState('');
+  // PWA install support
+  const isStandalone=(()=>{try{return window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true}catch{return false}})();
+  const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent||'');
+  const[installEvt,setInstallEvt]=useState(()=>window.__nuraInstallPrompt||null);
+  const[showIOSHint,setShowIOSHint]=useState(()=>{try{return isIOS&&!isStandalone&&!localStorage.getItem('nura-ios-hint-dismissed')}catch{return false}});
+  useEffect(()=>{
+    const onInstallable=()=>setInstallEvt(window.__nuraInstallPrompt||null);
+    const onInstalled=()=>{window.__nuraInstallPrompt=null;setInstallEvt(null)};
+    window.addEventListener('nura-installable',onInstallable);
+    window.addEventListener('appinstalled',onInstalled);
+    return()=>{window.removeEventListener('nura-installable',onInstallable);window.removeEventListener('appinstalled',onInstalled)};
+  },[]);
+  const handleInstall=async()=>{
+    if(!installEvt)return;
+    installEvt.prompt();
+    try{await installEvt.userChoice}catch{}
+    window.__nuraInstallPrompt=null;
+    setInstallEvt(null);
+  };
+  const dismissIOSHint=()=>{try{localStorage.setItem('nura-ios-hint-dismissed','1')}catch{}setShowIOSHint(false)};
   const authPhaseRef=useRef('loading');
   useEffect(()=>{authPhaseRef.current=authPhase},[authPhase]);
   const recoveryModeRef=useRef(false);
@@ -1784,7 +1839,7 @@ function App(){
     signOutRemote().catch(()=>{});
   };
 
-  if(authPhase==='loading')return<div className="min-h-screen bg-bg flex items-center justify-center px-6"><div className="w-full max-w-sm text-center"><div className="text-8xl loading-leaf">🌿</div><p className="mt-5 font-heading text-2xl text-ink">Loading Nura...</p><p className="mt-2 text-sm text-inkMuted">{loadingMessage}</p><div className="mt-6 h-3 w-full overflow-hidden rounded-full bg-borderLight"><div className="h-full rounded-full bg-gradient-to-r from-sage via-sky to-sand transition-all duration-300" style={{width:`${loadingProgress}%`}}/></div><p className="mt-2 text-xs font-mono text-inkMuted">{loadingProgress}%</p></div></div>;
+  if(authPhase==='loading')return<div className="min-h-screen bg-bg flex items-center justify-center px-6"><div className="w-full max-w-sm text-center"><HeroSun/><p className="mt-5 font-heading text-2xl text-ink">Loading Nura...</p><p className="mt-2 text-sm text-inkMuted">{loadingMessage}</p><div className="mt-6 h-3 w-full overflow-hidden rounded-full bg-borderLight"><div className="h-full rounded-full bg-gradient-to-r from-sage via-sky to-sand transition-all duration-300" style={{width:`${loadingProgress}%`}}/></div><p className="mt-2 text-xs font-mono text-inkMuted">{loadingProgress}%</p></div></div>;
   if(authPhase==='auth')return<AuthGate screenMode={authScreenMode} authNotice={authNotice} onResetComplete={handleResetComplete} onBack={!sessionUser&&authScreenMode!=='reset'?enterGuest:null} reason={authReason}/>;
   if(authPhase==='onboarding')return<Onboarding onComplete={handleCreateProfile} onBack={!sessionUser&&AUTH_READY?()=>requireAccount(''):null}/>;
 
@@ -1835,6 +1890,7 @@ function App(){
           <p className="font-heading text-2xl font-bold text-ink">Nura</p>
           <p className="text-[11px] text-inkMuted mt-1">{sessionUser?.email||'Guest · today only'}</p>
         </div>
+        {installEvt&&!isStandalone&&<button onClick={handleInstall} className="shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/80 border border-border hover:border-sage/40 text-xs text-inkSoft font-medium transition-all"><span className="text-[11px]">⤓</span>Install app</button>}
         {isGuest?<div className="flex items-center gap-2 flex-wrap justify-end">
           {AUTH_READY&&<button onClick={()=>requireAccount('')} className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sage text-white text-xs font-medium hover:opacity-90 transition-all">
             <span className="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center text-[10px]">✦</span>
@@ -1854,6 +1910,7 @@ function App(){
       </header>
       <div className="max-w-lg mx-auto px-4 pb-24">
         {state.errorMessage&&<Card className="mb-4 !bg-red-50 !border-red-100"><div className="flex items-start justify-between gap-3"><p className="text-sm text-red-600">{state.errorMessage}</p><button onClick={()=>dispatch({type:'CLEAR_ERROR'})} className="text-red-400 text-xs">✕</button></div></Card>}
+        {showIOSHint&&<Card className="mb-4 !bg-sandLight/70 !border-sand/30"><div className="flex items-start justify-between gap-3"><div><p className="text-sm font-semibold text-ink">Add Nura to your Home Screen</p><p className="text-xs text-inkSoft mt-1">Tap the Share button <span className="font-semibold">(□↑)</span>, then choose <span className="font-semibold">Add to Home Screen</span>. Nura will open like an app.</p></div><button onClick={dismissIOSHint} className="text-inkMuted text-xs hover:text-ink" aria-label="Dismiss">✕</button></div></Card>}
         {isGuest&&state.currentView!=='insights'&&<Card className="mb-4 !bg-sageLight/40 !border-sage/20"><div className="flex items-start justify-between gap-3"><div><p className="text-sm font-semibold text-sageDark">{state.guestResetNotice?'A fresh start for today':'You\'re exploring as a guest'}</p><p className="text-xs text-inkSoft mt-1">{state.guestResetNotice?'Guest activity resets each day. ':''}Today's activity stays on this device until midnight. Create a free account to keep your history, streaks, and insights day to day.</p></div>{AUTH_READY&&<button onClick={()=>requireAccount('Keeping your history and streaks day to day is part of your free Nura account.')} className="shrink-0 px-3 py-1.5 rounded-xl bg-sage text-white text-xs font-medium hover:opacity-90">Create account</button>}</div></Card>}
         {views[state.currentView]||views.dashboard}
       </div>
