@@ -29,7 +29,7 @@ tailwind.config={theme:{extend:{colors:{
   bg:'#F2F5F0',bgWarm:'#F7F5F0',surface:'#FFFFFF',surfaceAlt:'#EDF1EA',
   border:'#D8DED4',borderLight:'#E8ECE4',
   ink:'#2A332A',inkSoft:'#4D5A4D',inkMuted:'#8A948A',
-  sage:'#5E9E74',sageLight:'#E2F0E7',sageDark:'#3D7A52',
+  sage:'#2D4B9A',sageLight:'#E3E8F6',sageDark:'#1B2E66',gold:'#F5C95E',
   sky:'#5E95B5',skyLight:'#E0EFF7',skyDark:'#3D7595',
   lav:'#8B7EB5',lavLight:'#ECE8F5',lavDark:'#6A5E95',
   sand:'#BFB098',sandLight:'#F5F0E5',sandDark:'#9E8E74',
@@ -62,7 +62,7 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:#F2F5F0;color:#2A332A
 
 .glass-nav{background:rgba(242,245,240,0.88);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid #D8DED4}
 .nav-active{position:relative}
-.nav-active::after{content:'';position:absolute;bottom:-2px;left:50%;transform:translateX(-50%);width:5px;height:5px;border-radius:50%;background:#5E9E74}
+.nav-active::after{content:'';position:absolute;bottom:-2px;left:50%;transform:translateX(-50%);width:5px;height:5px;border-radius:50%;background:#2D4B9A}
 .ring-progress{transform:rotate(-90deg);transform-origin:50% 50%}
 
 .welcome-bg{background:linear-gradient(135deg,#E2F0E7 0%,#E0EFF7 30%,#ECE8F5 60%,#F5F0E5 100%)}
@@ -77,6 +77,8 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:#F2F5F0;color:#2A332A
 .hero-orbit{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);overflow:visible;pointer-events:none}
 .hero-orbit-front{z-index:2}
 .hero-sun-core{z-index:1}
+.starry{background-color:#1F3A78;background-image:radial-gradient(circle at 18% 30%,rgba(255,255,255,.85) 0 1px,transparent 1.5px),radial-gradient(circle at 72% 22%,rgba(255,240,200,.9) 0 1px,transparent 1.5px),radial-gradient(circle at 86% 70%,rgba(255,255,255,.7) 0 .8px,transparent 1.3px),radial-gradient(circle at 40% 78%,rgba(255,255,255,.6) 0 .8px,transparent 1.3px),radial-gradient(circle at 58% 48%,rgba(255,236,180,.55) 0 .7px,transparent 1.2px),radial-gradient(ellipse at 50% 0%,#3557A8 0%,#1F3A78 55%,#14285A 100%)}
+.starry:hover{filter:brightness(1.08)}
 .auth-shell{background:radial-gradient(circle at top,#fff8dc 0%,#edf1ea 38%,#f2f5f0 100%)}
 
 ::-webkit-scrollbar{width:3px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:#C5CFC0;border-radius:3px}
@@ -744,7 +746,7 @@ function AvatarDisplay({user,avatarState,logs,size=220}){
 function Btn({children,onClick,variant='primary',size='md',className='',disabled=false}){
   const base='font-semibold rounded-2xl transition-all duration-200 active:scale-[0.97] disabled:opacity-40 disabled:cursor-not-allowed';
   const sz={sm:'px-4 py-2 text-sm',md:'px-6 py-3 text-sm',lg:'px-8 py-3.5 text-base'};
-  const vr={primary:'bg-sage text-white hover:bg-sageDark shadow-sm shadow-sage/20',secondary:'bg-surface text-ink border border-border hover:bg-surfaceAlt',ghost:'text-inkSoft hover:bg-surfaceAlt',danger:'bg-red-50 text-red-600 hover:bg-red-100 border border-red-100',sky:'bg-sky text-white hover:bg-skyDark shadow-sm shadow-sky/20',lav:'bg-lav text-white hover:bg-lavDark shadow-sm shadow-lav/20'};
+  const vr={primary:'starry text-white shadow-sm shadow-sage/30',secondary:'bg-surface text-ink border border-border hover:bg-surfaceAlt',ghost:'text-inkSoft hover:bg-surfaceAlt',danger:'bg-red-50 text-red-600 hover:bg-red-100 border border-red-100',sky:'bg-sky text-white hover:bg-skyDark shadow-sm shadow-sky/20',lav:'bg-lav text-white hover:bg-lavDark shadow-sm shadow-lav/20'};
   return<button onClick={onClick} disabled={disabled} className={`${base} ${sz[size]} ${vr[variant]} ${className}`}>{children}</button>;
 }
 function Card({children,className='',onClick}){return<div onClick={onClick} className={`bg-surface rounded-2xl p-4 border border-border ${onClick?'cursor-pointer hover:border-sage/40 transition-colors':''} ${className}`}>{children}</div>}
@@ -762,7 +764,7 @@ function LegalModal({open,onClose,doc}){
 function GlowRing({score,size=72}){
   const r=(size-12)/2,c=2*Math.PI*r,off=c*(1-score/100);
   return(<div className="relative inline-flex items-center justify-center" style={{width:size,height:size}}>
-    <svg width={size} height={size} className="ring-progress"><circle cx={size/2} cy={size/2} r={r} fill="none" stroke="#D8DED4" strokeWidth="5"/><circle cx={size/2} cy={size/2} r={r} fill="none" stroke="#5E9E74" strokeWidth="5" strokeDasharray={c} strokeDashoffset={off} strokeLinecap="round" style={{transition:'stroke-dashoffset 1s ease'}}/></svg>
+    <svg width={size} height={size} className="ring-progress"><circle cx={size/2} cy={size/2} r={r} fill="none" stroke="#D8DED4" strokeWidth="5"/><circle cx={size/2} cy={size/2} r={r} fill="none" stroke="#2D4B9A" strokeWidth="5" strokeDasharray={c} strokeDashoffset={off} strokeLinecap="round" style={{transition:'stroke-dashoffset 1s ease'}}/></svg>
     <div className="absolute inset-0 flex flex-col items-center justify-center"><span className="font-mono font-bold text-base text-ink">{score}</span></div></div>);
 }
 function XPPopup({xp,visible}){if(!visible)return null;return<div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 font-mono font-bold text-xl text-sage animate-xp-pop pointer-events-none">+{xp} XP 🌿</div>}
@@ -1428,7 +1430,7 @@ function ActivityTrendChart({logs}){
         {l7.map((day,i)=>(
           <div key={i} className="flex-1 flex flex-col items-center gap-1">
             <div className="w-full flex items-end justify-center" style={{height:`${chartH}px`}}>
-              <div className="w-full rounded-t-lg transition-all" style={{height:`${(day.count/maxCount)*chartH}px`,background:'#5E9E74',minHeight:day.count>0?'8px':'1px',opacity:day.count>0?1:0.2}}/>
+              <div className="w-full rounded-t-lg transition-all" style={{height:`${(day.count/maxCount)*chartH}px`,background:'#2D4B9A',minHeight:day.count>0?'8px':'1px',opacity:day.count>0?1:0.2}}/>
             </div>
             <div className="text-center">
               <p className="text-[9px] font-semibold text-ink">{day.count}</p>
@@ -1917,7 +1919,7 @@ function App(){
       <nav className="fixed bottom-0 left-0 right-0 glass-nav z-40">
         <div className="max-w-lg mx-auto flex items-center justify-around py-1.5">
           {nav.map(item=>{const active=state.currentView===item.id;
-            if(item.accent)return<button key={item.id} onClick={()=>dispatch({type:'SET_VIEW',view:item.id})} className="w-11 h-11 -mt-4 rounded-full bg-sage text-white flex items-center justify-center text-xl font-light active:scale-95 transition-transform shadow-md shadow-sage/30">{item.icon}</button>;
+            if(item.accent)return<button key={item.id} onClick={()=>dispatch({type:'SET_VIEW',view:item.id})} className="w-11 h-11 -mt-4 rounded-full starry ring-2 ring-gold/70 text-white flex items-center justify-center text-xl font-light active:scale-95 transition-transform shadow-md shadow-sage/30">{item.icon}</button>;
             return<button key={item.id} onClick={()=>dispatch({type:'SET_VIEW',view:item.id})} className={`flex flex-col items-center gap-0.5 px-3 py-1 transition-all ${active?'nav-active':''}`}><span className={`text-base ${active?'text-sage':'text-inkMuted'}`}>{item.icon}</span><span className={`text-[9px] font-medium ${active?'text-sage':'text-inkMuted'}`}>{item.label}</span></button>;
           })}
         </div>
