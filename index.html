@@ -541,7 +541,7 @@ function getActionRecommendations(logs,activities,streaks,xp){
   // 4. STREAK ENCOURAGEMENT (FALLBACK)
   const todayLogs=logs.filter(l=>l.date===td_val);
   if(todayLogs.length===0&&recs.length<5){
-    recs.push({type:'streak',message:`Start your day strong! Log your first activity to keep your momentum going.`,icon:'🌿',priority:1});
+    recs.push({type:'streak',message:`Start your day strong! Log your first activity to keep your momentum going.`,icon:'☀️',priority:1});
   }
 
   // 5. PILLAR BALANCE (FALLBACK)
@@ -767,7 +767,7 @@ function GlowRing({score,size=72}){
     <svg width={size} height={size} className="ring-progress"><circle cx={size/2} cy={size/2} r={r} fill="none" stroke="#D8DED4" strokeWidth="5"/><circle cx={size/2} cy={size/2} r={r} fill="none" stroke="#2D4B9A" strokeWidth="5" strokeDasharray={c} strokeDashoffset={off} strokeLinecap="round" style={{transition:'stroke-dashoffset 1s ease'}}/></svg>
     <div className="absolute inset-0 flex flex-col items-center justify-center"><span className="font-mono font-bold text-base text-ink">{score}</span></div></div>);
 }
-function XPPopup({xp,visible}){if(!visible)return null;return<div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 font-mono font-bold text-xl text-sage animate-xp-pop pointer-events-none">+{xp} XP 🌿</div>}
+function XPPopup({xp,visible}){if(!visible)return null;return<div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 font-mono font-bold text-xl text-sage animate-xp-pop pointer-events-none">+{xp} XP <MiniOrbit size={22} className="-mt-1"/></div>}
 function StarterPlanCard({plan,dayIndex=0,logs=[],compact=false}){
   const[expandedDay,setExpandedDay]=useState(null);
   if(!plan?.length)return null;
@@ -841,6 +841,23 @@ function DrinkPicker({value,onChange}){
         </button>
       ))}
     </div>
+  );
+}
+// Small version of the orbiting sun, for use inline next to text
+function MiniOrbit({size=20,className=''}){
+  return(
+    <svg viewBox="-20 -20 40 40" width={size} height={size} className={`inline-block align-middle ${className}`} aria-hidden="true" style={{overflow:'visible'}}>
+      <ellipse rx="17" ry="6.5" transform="rotate(-24)" fill="none" stroke="#E2B65A" strokeOpacity="0.75" strokeWidth="1.2"/>
+      <circle r="7.5" fill="#EDB24F"/>
+      <circle cx="-2.2" cy="-2.2" r="3.6" fill="#F7D57A"/>
+      <g transform="rotate(-24)">
+        <g>
+          <circle r="4.2" fill="#F5C95E" opacity="0.35"/>
+          <circle r="2.2" fill="#FFF3C4" stroke="#E8AE44" strokeWidth="0.6"/>
+          <animateMotion dur="6s" repeatCount="indefinite" path="M-17 0 A17 6.5 0 1 1 17 0 A17 6.5 0 1 1 -17 0"/>
+        </g>
+      </g>
+    </svg>
   );
 }
 // Nura's sun logo with a small glowing orb in orbit (matches the app icon)
@@ -1130,25 +1147,19 @@ function Onboarding({onComplete,onBack}){
   const unlockPreview=[...new Set(depleted.map(getUnlockCopy))];
   const steps=[
     <div key="n" className="flex flex-col items-center px-4 py-10 animate-slide-up">
-      <div className="w-16 h-16 rounded-full bg-sageLight flex items-center justify-center text-3xl mb-5">🌱</div>
+      <div className="mb-2"><HeroSun/></div>
       <h2 className="font-heading text-xl font-bold text-ink mb-1">What's your name?</h2>
-      <p className="text-inkMuted text-sm mb-8">This accountability system is here to meet you gently.</p>
+      <p className="text-inkMuted text-sm mb-8 text-center">This accountability system is here to meet you gently.</p>
       <input type="text" value={name} onChange={e=>setName(e.target.value)} placeholder="Your name"
         className="w-full max-w-xs px-5 py-3.5 rounded-xl border border-border focus:border-sage focus:ring-2 focus:ring-sage/20 focus:outline-none text-center text-base font-medium bg-surface" autoFocus/>
       <Btn onClick={()=>setStep(1)} disabled={!name.trim()} className="mt-8 w-full max-w-xs" size="lg">Continue</Btn>
     </div>,
-    <div key="t" className="flex flex-col items-center px-4 py-8 animate-slide-up">
-      <h2 className="font-heading text-xl font-bold text-ink mb-1">Choose your cup</h2>
-      <p className="text-inkMuted text-sm mb-6">Pick the drink that feels most energizing. You can switch it anytime.</p>
-      <DrinkCup drinkType={drinkType} fillLevel={0.6} size={160}/>
-      <Btn onClick={()=>setStep(2)} className="w-full max-w-xs" size="lg">Next</Btn>
-    </div>,
     <div key="c" className="flex flex-col items-center px-4 py-6 animate-slide-up">
-      <h2 className="font-heading text-xl font-bold text-ink mb-1">Pick your drink</h2>
-      <p className="text-inkMuted text-sm mb-4">Complete pillars to fill your cup daily.</p>
+      <h2 className="font-heading text-xl font-bold text-ink mb-1 text-center">Choose your cup</h2>
+      <p className="text-inkMuted text-sm mb-4 text-center max-w-xs">Pick the drink that feels most energizing. Log activities to fill it each day. You can switch anytime.</p>
       <DrinkCup drinkType={drinkType} fillLevel={0.6} size={160}/>
       <div className="w-full max-w-sm mt-4 mb-4"><DrinkPicker value={drinkType} onChange={setDrinkType}/></div>
-      <Btn onClick={()=>setStep(3)} className="mt-5 w-full max-w-xs" size="lg">Looks great</Btn>
+      <Btn onClick={()=>setStep(2)} className="mt-5 w-full max-w-xs" size="lg">Looks great</Btn>
     </div>,
     <div key="d" className="flex flex-col items-center px-4 py-7 animate-slide-up">
       <h2 className="font-heading text-xl font-bold text-ink mb-1">Where do you feel depleted?</h2>
@@ -1164,7 +1175,7 @@ function Onboarding({onComplete,onBack}){
           );
         })}
       </div>
-      <Btn onClick={()=>setStep(4)} className="mt-6 w-full max-w-xs" size="lg">Build my week</Btn>
+      <Btn onClick={()=>setStep(3)} className="mt-6 w-full max-w-xs" size="lg">Build my week</Btn>
     </div>,
     <div key="r" className="flex flex-col items-center text-center px-4 py-8 animate-slide-up">
       <AvatarDisplay user={{drinkType}} avatarState={{glow:18,posture:18,aura:14,eyes:16,saturation:22,creative:16}} logs={[]} size={180}/>
@@ -1218,7 +1229,7 @@ function Dashboard({state,dispatch,onChangeCup}){
   return(
     <div className="pb-6 animate-fade-in">
       <div className="flex items-center justify-between mb-5">
-        <div><h1 className="font-heading text-xl font-bold text-ink">Hey, {user.name} 🌿</h1><p className="text-inkMuted text-xs mt-0.5">{new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}</p></div>
+        <div><h1 className="font-heading text-xl font-bold text-ink">Hey, {user.name} <MiniOrbit size={24} className="ml-0.5 -mt-1"/></h1><p className="text-inkMuted text-xs mt-0.5">{new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}</p></div>
         <GlowRing score={glowScore} size={56}/>
       </div>
       <Card className="mb-4 !bg-white/80 !border-sage/10">
@@ -1316,7 +1327,7 @@ function LogActivity({state,dispatch,pillar,isGuest=false,onRequireAccount}){
         <div><label className="text-xs font-medium text-inkMuted block mb-1.5">Intensity</label><div className="flex gap-1.5">{['easy','medium','hard'].map(i=><button key={i} onClick={()=>setInt(i)} className={`flex-1 py-2 rounded-lg text-xs font-medium capitalize transition-all ${int===i?'bg-sage text-white':'bg-surfaceAlt text-inkSoft'}`}>{i}</button>)}</div></div>
         <div><label className="text-xs font-medium text-inkMuted block mb-1.5">Duration (optional)</label><input type="number" value={dur} onChange={e=>setDur(e.target.value)} placeholder="Minutes" className="w-full px-3.5 py-2.5 rounded-lg border border-border focus:border-sage focus:outline-none text-sm"/></div>
         <div><label className="text-xs font-medium text-inkMuted block mb-1.5">Notes (optional)</label><textarea value={notes} onChange={e=>setNotes(e.target.value)} placeholder="How did it go?" className="w-full px-3.5 py-2.5 rounded-lg border border-border focus:border-sage focus:outline-none text-sm resize-none" rows={2}></textarea></div>
-        <Btn onClick={handleLog} className="w-full" size="lg">Log Activity 🌿</Btn>
+        <Btn onClick={handleLog} className="w-full" size="lg">Log Activity <MiniOrbit size={20} className="ml-1 -mt-0.5"/></Btn>
       </Card>}
     </div>
   );
