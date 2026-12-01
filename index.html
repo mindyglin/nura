@@ -35,7 +35,7 @@
 if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(err=>console.log('Service worker registration failed:',err))})}
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__nuraInstallPrompt=e;window.dispatchEvent(new Event('nura-installable'))});
 </script>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700;9..144,800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
 <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
@@ -44,7 +44,7 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__nu
 <script>
 tailwind.config={darkMode:'class',theme:{extend:{colors:{
   bg:'rgb(var(--c-bg) / <alpha-value>)',bgWarm:'rgb(var(--c-bgWarm) / <alpha-value>)',surface:'rgb(var(--c-surface) / <alpha-value>)',surfaceAlt:'rgb(var(--c-surfaceAlt) / <alpha-value>)',border:'rgb(var(--c-border) / <alpha-value>)',borderLight:'rgb(var(--c-borderLight) / <alpha-value>)',ink:'rgb(var(--c-ink) / <alpha-value>)',inkSoft:'rgb(var(--c-inkSoft) / <alpha-value>)',inkMuted:'rgb(var(--c-inkMuted) / <alpha-value>)',sage:'rgb(var(--c-sage) / <alpha-value>)',sageLight:'rgb(var(--c-sageLight) / <alpha-value>)',sageDark:'rgb(var(--c-sageDark) / <alpha-value>)',gold:'rgb(var(--c-gold) / <alpha-value>)',sky:'rgb(var(--c-sky) / <alpha-value>)',skyLight:'rgb(var(--c-skyLight) / <alpha-value>)',skyDark:'rgb(var(--c-skyDark) / <alpha-value>)',lav:'rgb(var(--c-lav) / <alpha-value>)',lavLight:'rgb(var(--c-lavLight) / <alpha-value>)',lavDark:'rgb(var(--c-lavDark) / <alpha-value>)',sand:'rgb(var(--c-sand) / <alpha-value>)',sandLight:'rgb(var(--c-sandLight) / <alpha-value>)',sandDark:'rgb(var(--c-sandDark) / <alpha-value>)',physical:'rgb(var(--c-physical) / <alpha-value>)',mental:'rgb(var(--c-mental) / <alpha-value>)',intellectual:'rgb(var(--c-intellectual) / <alpha-value>)',creative:'rgb(var(--c-creative) / <alpha-value>)',
-},fontFamily:{heading:['Fraunces','serif'],body:['Plus Jakarta Sans','sans-serif'],mono:['JetBrains Mono','monospace']}}}}
+},fontFamily:{heading:['Outfit','sans-serif'],body:['Inter','sans-serif'],mono:['JetBrains Mono','monospace']}}}}
 </script>
 <style>
 /* ---------- Light / dark theme tokens ---------- */
@@ -73,7 +73,8 @@ html.dark .text-red-600,html.dark .text-red-500{color:#F28B8B}
 html.dark .text-red-400{color:#E07070}
 .theme-toggle{width:32px;height:32px}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Plus Jakarta Sans',sans-serif;background:rgb(var(--c-bg));color:rgb(var(--c-ink));overflow-x:hidden;transition:background-color .25s ease,color .25s ease}
+.font-heading{letter-spacing:-0.015em}
+body{font-family:'Inter',sans-serif;background:rgb(var(--c-bg));color:rgb(var(--c-ink));overflow-x:hidden;transition:background-color .25s ease,color .25s ease}
 
 @keyframes slide-up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
 @keyframes fade-in{from{opacity:0}to{opacity:1}}
