@@ -93,6 +93,25 @@ body{font-family:'Inter',sans-serif;background:rgb(var(--c-bg));color:rgb(var(--
 .animate-xp-pop{animation:xp-pop 1.2s ease-out forwards}
 .animate-breathe{animation:breathe 4s ease-in-out infinite}
 .animate-pour{animation:pour-in .6s ease-out forwards}
+
+/* ---------- Drink cups ---------- */
+:root{--cup-line:#5E6D63;--cup-glass:rgba(255,255,255,.75);--cup-glaze:#FFFFFF;--cup-steam:#9DAE9F;--cup-muted:#8A948A}
+html.dark{--cup-line:#A9B6AC;--cup-glass:rgba(255,255,255,.05);--cup-glaze:#2C3530;--cup-steam:#6F7D72;--cup-muted:#8C968E}
+.drink-cup svg{display:block;overflow:visible}
+.cup-body{fill:var(--cup-glass);stroke:var(--cup-line);stroke-width:2.2;stroke-linejoin:round}
+.cup-ln{fill:none;stroke:var(--cup-line);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.cup-solid{fill:var(--cup-glaze);stroke:var(--cup-line);stroke-width:2.2;stroke-linejoin:round}
+.cup-shine{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;opacity:.55}
+.cup-tick{stroke:var(--cup-line);stroke-width:1.2;stroke-dasharray:3 4;opacity:.45;transition:stroke .4s,opacity .4s}
+.cup-tick.on{stroke:#fff;opacity:.7}
+.cup-lq{transition:transform .9s cubic-bezier(.3,.7,.3,1)}
+.cup-fx{transition:opacity .5s}
+.cup-fx.off{opacity:0!important}
+.cup-steam path{fill:none;stroke:var(--cup-steam);stroke-width:2;stroke-linecap:round;animation:cup-rise 2.6s ease-in-out infinite}
+.cup-steam path:nth-child(2){animation-delay:.8s}.cup-steam path:nth-child(3){animation-delay:1.6s}
+@keyframes cup-rise{0%{opacity:0;transform:translateY(6px)}40%{opacity:.8}100%{opacity:0;transform:translateY(-10px)}}
+.cup-label{fill:var(--cup-muted);font:500 11px 'JetBrains Mono',monospace}
+@media(prefers-reduced-motion:reduce){.cup-lq,.cup-fx,.cup-tick{transition:none}.cup-steam path{animation:none;opacity:.5}}
 .animate-float{animation:float 6s ease-in-out infinite}
 .loading-leaf{animation:breathe 1.8s ease-in-out infinite}
 
@@ -669,106 +688,72 @@ function saveProfile(id,state){try{localStorage.setItem('glowup-p-'+id,JSON.stri
 
 // ============================================================
 // DRINK CUP SVG
+// Each drink has its own vessel. The liquid fills that vessel's real
+// outline, a quarter per pillar, with measuring marks at 25/50/75%.
 // ============================================================
-function DrinkCup({drinkType,fillLevel,size=220}){
+const CUP_STRAW=(x1,y1,x2,y2,w,c)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" opacity=".9"/>`;
+const CUP_FLOWER=(x,y)=>`<g opacity=".6">${[0,72,144,216,288].map(a=>`<circle cx="${(x+5*Math.cos(a*Math.PI/180)).toFixed(1)}" cy="${(y+5*Math.sin(a*Math.PI/180)).toFixed(1)}" r="3" fill="#E7A2B6"/>`).join('')}<circle cx="${x}" cy="${y}" r="2" fill="#F2C94C"/></g>`;
+const CUP_VESSELS={
+  matcha:{name:'Chawan bowl',mat:'c',top:92,bot:150,d:'M26,92 Q28,150 80,151 Q132,150 134,92 Z',
+    back:`<rect class="cup-solid" x="60" y="148" width="40" height="12" rx="3"/>`,fx:{steam:1,foam:1}},
+  coffee:{name:'Diner mug',mat:'c',top:60,bot:158,d:'M40,60 L40,148 Q40,159 51,159 L109,159 Q120,159 120,148 L120,60 Z',
+    front:`<path class="cup-ln" d="M120,80 Q148,80 148,108 Q148,136 120,136" style="stroke-width:9"/>`,fx:{steam:1}},
+  tea:{name:'Teapot',mat:'c',top:90,bot:156,d:'M42,90 Q22,150 60,157 L100,157 Q138,150 118,90 Z',
+    back:`<path class="cup-solid" d="M44,104 Q22,100 14,78 L23,74 Q30,92 46,94Z"/>`,
+    front:`<path class="cup-solid" d="M46,90 Q80,62 114,90 Z"/><circle class="cup-solid" cx="80" cy="68" r="6"/><path class="cup-ln" d="M116,100 Q146,98 144,122 Q142,146 110,144" style="stroke-width:7"/>${CUP_FLOWER(56,132)}${CUP_FLOWER(80,142)}${CUP_FLOWER(104,132)}${CUP_FLOWER(68,112)}${CUP_FLOWER(92,112)}`,fx:{steam:1}},
+  boba:{name:'Sealed cup',mat:'g',top:50,bot:160,d:'M42,50 L51,154 Q52,161 59,161 L101,161 Q108,161 109,154 L118,50 Z',
+    front:`<path class="cup-ln" d="M40,48 L120,48" style="stroke-width:4"/>${CUP_STRAW(98,10,86,156,11,'#8A6440')}`,fx:{pearls:1}},
+  water:{name:'Sport bottle',mat:'g',top:48,bot:160,d:'M50,48 L50,150 Q50,161 61,161 L99,161 Q110,161 110,150 L110,48 Z',
+    front:`<rect class="cup-solid" x="48" y="26" width="64" height="22" rx="7"/><path class="cup-ln" d="M64,26 Q64,10 80,10 Q96,10 96,26"/><path class="cup-ln" d="M50,92 Q80,98 110,92 M50,104 Q80,110 110,104" style="opacity:.5"/>`},
+  kombucha:{name:'Swing-top bottle',mat:'g',top:32,bot:160,d:'M68,32 L68,58 Q50,70 50,92 L50,150 Q50,161 61,161 L99,161 Q110,161 110,150 L110,92 Q110,70 92,58 L92,32 Z',
+    front:`<rect class="cup-solid" x="64" y="18" width="32" height="14" rx="5"/><path class="cup-ln" d="M64,25 L58,44 L68,52 M96,25 L102,44 L92,52" style="stroke-width:1.6"/>`,fx:{bubbles:1}},
+  smoothie:{name:'Tall curvy glass',mat:'g',top:44,bot:160,d:'M48,44 Q42,82 56,104 Q66,120 56,148 Q52,161 80,161 Q108,161 104,148 Q94,120 104,104 Q118,82 112,44 Z',
+    front:`${CUP_STRAW(96,12,86,154,6,'#fff')}<line x1="96" y1="12" x2="86" y2="154" stroke="#E86B9D" stroke-width="6" stroke-dasharray="7 7" stroke-linecap="round"/><path d="M42,44 Q30,40 30,52 Q32,64 44,58 Q52,52 42,44Z" fill="#E5484D"/><path d="M38,42 l4,-6 l3,6" fill="#5A9E5A"/>`,fx:{foam:1}},
+};
+let cupUid=0;
+function cupMarkup(drinkType){
   const cfg=DRINKS.find(d=>d.id===drinkType)||DRINKS[0];
-  const fill=Math.max(0,Math.min(1,fillLevel));
-  const cx=110,baseY=180;
-  const cupH=130,topY=baseY-cupH,liquidH=cupH*fill,liquidTop=baseY-liquidH;
-  const vessel=cfg.vessel||'mug';
-
-  // Render different cup designs based on vessel type
-  const renderVessel=()=>{
-    if(vessel==='teacup'){
-      // Decorative afternoon tea cup with saucer
-      return(
-        <>
-          <ellipse cx={cx} cy={baseY+5} rx="50" ry="8" fill="none" stroke="#C5C0B8" strokeWidth="1.5" opacity="0.6"/>
-          <path d={`M${cx-35},${topY+12}Q${cx-38},${baseY-15} ${cx-25},${baseY}Q${cx},${baseY+8} ${cx+25},${baseY}Q${cx+38},${baseY-15} ${cx+35},${topY+12}Z`} fill={cfg.cup} stroke="#C5C0B8" strokeWidth="1.5"/>
-          <ellipse cx={cx} cy={topY+12} rx="35" ry="5" fill="#F5F0E5" stroke="#C5C0B8" strokeWidth="1"/>
-          <path d={`M${cx+32},${topY+20}Q${cx+45},${topY+25} ${cx+42},${topY+45}Q${cx+40},${topY+60} ${cx+28},${topY+58}`} fill="none" stroke="#C5C0B8" strokeWidth="4" strokeLinecap="round"/>
-          <circle cx={cx-8} cy={topY+28} r="3" fill="#E2C982" opacity="0.4"/><circle cx={cx+5} cy={topY+32} r="2.5" fill="#E2C982" opacity="0.3"/><circle cx={cx-15} cy={topY+24} r="2" fill="#E2C982" opacity="0.35"/>
-        </>
-      );
-    }else if(vessel==='bottle'){
-      // Reusable glass bottle (water, kombucha)
-      const borderColor=drinkType==='kombucha'?'#C49B7B':'#B5D9EB';
-      const capColor=drinkType==='kombucha'?'#9B6B4D':'#E0EFF7';
-      return(
-        <>
-          <rect x={cx-22} y={topY-8} width="44" height="18" rx="4" fill={capColor} stroke={borderColor} strokeWidth="2"/>
-          <path d={`M${cx-24},${topY+10}L${cx-26},${baseY-5}Q${cx-26},${baseY+2} ${cx-20},${baseY+2}L${cx+20},${baseY+2}Q${cx+26},${baseY+2} ${cx+26},${baseY-5}L${cx+24},${topY+10}Z`} fill="#F5F5F5" stroke={borderColor} strokeWidth="2"/>
-          <ellipse cx={cx} cy={topY+10} rx="22" ry="4" fill="#FFFFFF" stroke={borderColor} strokeWidth="1.5"/>
-          <path d={`M${cx+20},${topY+18}Q${cx+30},${topY+25} ${cx+28},${topY+50}Q${cx+26},${topY+68} ${cx+20},${topY+72}`} fill="none" stroke={borderColor} strokeWidth="3.5" strokeLinecap="round"/>
-        </>
-      );
-    }else if(vessel==='glass'){
-      // Cute glass with straw (for smoothie)
-      return(
-        <>
-          <path d={`M${cx-28},${topY+15}L${cx-30},${baseY-5}Q${cx-30},${baseY+2} ${cx-25},${baseY+2}L${cx+25},${baseY+2}Q${cx+30},${baseY+2} ${cx+30},${baseY-5}L${cx+28},${topY+15}Z`} fill={cfg.cup} stroke="#E8D9F5" strokeWidth="1.5"/>
-          <ellipse cx={cx} cy={topY+15} rx="28" ry="4" fill="#F5EFF9" stroke="#E8D9F5" strokeWidth="1"/>
-          <line x1={cx+8} y1={topY+10} x2={cx+6} y2={baseY+5} stroke="#E8D9F5" strokeWidth="3" strokeLinecap="round"/>
-          <circle cx={cx-20} cy={baseY-20} r="2.5" fill="#FFB6D9" opacity="0.5"/><circle cx={cx+15} cy={baseY-15} r="2" fill="#FFB6D9" opacity="0.4"/>
-        </>
-      );
-    }else if(vessel==='plastic'){
-      // Plastic cup for boba
-      return(
-        <>
-          <path d={`M${cx-36},${topY+3}L${cx-31},${baseY-5}Q${cx-31},${baseY+1} ${cx-25},${baseY+1}L${cx+25},${baseY+1}Q${cx+31},${baseY+1} ${cx+31},${baseY-5}L${cx+36},${topY+3}Z`} fill={cfg.cup} stroke="#C5C0B8" strokeWidth="1.5"/>
-          <path d={`M${cx-36},${topY+3}Q${cx-36},${topY-12} ${cx},${topY-15}Q${cx+36},${topY-12} ${cx+36},${topY+3}`} fill="none" stroke="#C5C0B8" strokeWidth="1.5"/>
-          <ellipse cx={cx} cy={topY+3} rx="36" ry="4" fill={cfg.cup} stroke="#C5C0B8" strokeWidth="1"/>
-          <rect x={cx+8} y={topY-30} width="5" height={baseY-topY+10} rx="2" fill="#C5C0B8" opacity="0.7"/>
-        </>
-      );
-    }else if(vessel==='mug'){
-      // Standard ceramic mug for coffee/matcha
-      return(
-        <>
-          <path d={`M${cx-36},${topY+8}Q${cx-39},${baseY-10} ${cx-29},${baseY}Q${cx},${baseY+6} ${cx+29},${baseY}Q${cx+39},${baseY-10} ${cx+36},${topY+8}Z`} fill={cfg.cup} stroke="#C5C0B8" strokeWidth="1.5"/>
-          <ellipse cx={cx} cy={topY+8} rx="36" ry="6" fill="#F0EDEA" stroke="#C5C0B8" strokeWidth="1"/>
-          <path d={`M${cx+35},${topY+40}Q${cx+55},${topY+50} ${cx+52},${topY+72}Q${cx+50},${topY+90} ${cx+34},${topY+85}`} fill="none" stroke="#C5C0B8" strokeWidth="4" strokeLinecap="round"/>
-        </>
-      );
-    }else{
-      // ceramic default
-      return(
-        <>
-          <path d={`M${cx-36},${topY+8}Q${cx-39},${baseY-10} ${cx-29},${baseY}Q${cx},${baseY+6} ${cx+29},${baseY}Q${cx+39},${baseY-10} ${cx+36},${topY+8}Z`} fill={cfg.cup} stroke="#C5C0B8" strokeWidth="1.5"/>
-          <ellipse cx={cx} cy={topY+8} rx="36" ry="6" fill="#F0EDEA" stroke="#C5C0B8" strokeWidth="1"/>
-          <path d={`M${cx+35},${topY+40}Q${cx+55},${topY+50} ${cx+52},${topY+72}Q${cx+50},${topY+90} ${cx+34},${topY+85}`} fill="none" stroke="#C5C0B8" strokeWidth="4" strokeLinecap="round"/>
-        </>
-      );
-    }
-  };
-
-  const showSteam=fill>0.3&&!['water','kombucha','smoothie'].includes(drinkType);
-  const showBoba=drinkType==='boba'&&fill>0;
-  const showIce=drinkType==='water'&&fill>0.4;
-  const showFoam=fill>0.6;
-  const showLatte=drinkType==='coffee'&&fill>0.8;
-
-  return(
-    <svg viewBox="0 0 220 220" width={size} height={size}>
-      <defs>
-        <clipPath id={`c-${drinkType}`}><path d={`M${cx-32},${topY+8}Q${cx-35},${baseY-8} ${cx-25},${baseY}Q${cx},${baseY+5} ${cx+25},${baseY}Q${cx+35},${baseY-8} ${cx+32},${topY+8}Z`}/></clipPath>
-        <linearGradient id={`lq-${drinkType}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor={cfg.liquidL}/><stop offset="100%" stopColor={cfg.liquid}/></linearGradient>
-        <filter id="cs"><feDropShadow dx="0" dy="3" stdDeviation="5" floodColor="#000" floodOpacity="0.06"/></filter>
-      </defs>
-      {showSteam&&[0,1,2].map(i=><path key={i} d={`M${cx-10+i*10},${topY+5}Q${cx-14+i*10},${topY-8} ${cx-8+i*10},${topY-14}`} fill="none" stroke="#B5C4B0" strokeWidth="1.5" strokeLinecap="round" opacity="0"><animate attributeName="opacity" values="0;0.4;0" dur={`${2+i*.5}s`} begin={`${i*.6}s`} repeatCount="indefinite"/><animateTransform attributeName="transform" type="translate" values="0,0;0,-10" dur={`${2+i*.5}s`} begin={`${i*.6}s`} repeatCount="indefinite"/></path>)}
-      <g filter="url(#cs)">{renderVessel()}</g>
-      {fill>0&&<g clipPath={`url(#c-${drinkType})`}>
-        <rect x={cx-32} y={liquidTop} width="64" height={liquidH+5} fill={`url(#lq-${drinkType})`} className="animate-pour"/>
-        <ellipse cx={cx} cy={liquidTop+2} rx="30" ry="3" fill={cfg.liquidL} opacity="0.5"><animate attributeName="ry" values="3;4;3" dur="3s" repeatCount="indefinite"/></ellipse>
-        {showBoba&&[[cx-15,baseY-10],[cx+5,baseY-8],[cx-5,baseY-14],[cx+15,baseY-12],[cx-20,baseY-6],[cx+10,baseY-4],[cx,baseY-5],[cx-10,baseY-3]].map(([bx,by],i)=><circle key={i} cx={bx} cy={by} r="5" fill={cfg.acc} opacity={fill>i*.12?.85:0}/>)}
-        {showIce&&[[cx-12,liquidTop+15],[cx+10,liquidTop+25],[cx-5,liquidTop+35]].map(([ix,iy],i)=><rect key={i} x={ix} y={iy} width="14" height="12" rx="3" fill="white" opacity="0.4" transform={`rotate(${10-i*15},${ix+7},${iy+6})`}/>)}
-        {showFoam&&<ellipse cx={cx} cy={liquidTop+1} rx="30" ry="8" fill={cfg.foam} opacity="0.8"/>}
-        {showLatte&&<g opacity="0.5"><ellipse cx={cx} cy={liquidTop+3} rx="10" ry="5" fill={cfg.foam}/></g>}
-      </g>}
-      <text x={cx} y={baseY+18} textAnchor="middle" fill="#8A948A" fontSize="11" fontFamily="JetBrains Mono" fontWeight="500">{Math.round(fill*100)}% filled</text>
-    </svg>
-  );
+  const v=CUP_VESSELS[cfg.id]||CUP_VESSELS.matcha;
+  const k=++cupUid,h=v.bot-v.top,b=v.bot,fx=v.fx||{};
+  const hot=['matcha','coffee','tea'].includes(cfg.id);
+  const marks=[.25,.5,.75].map(p=>`<line class="cup-tick" data-p="${p}" x1="0" x2="160" y1="${b-h*p}" y2="${b-h*p}"/>`).join('');
+  let float='',fixed='';
+  if(fx.foam)float+=`<path class="cup-fx" data-at="1" d="M20,${b+1} Q50,${b-7} 80,${b+1} Q110,${b-7} 140,${b+1} L140,${b+14} L20,${b+14}Z" fill="${cfg.foam}"/>`;
+  if(fx.pearls)fixed+=[56,68,80,92,104,62,74,86,98].map((x,i)=>`<circle class="cup-fx" data-at=".25" cx="${x}" cy="${b-(i<5?6:15)}" r="6" fill="#3A2E20"/>`).join('');
+  if(fx.bubbles)fixed+=[[64,1],[80,.5],[94,.75],[72,.25],[88,.25]].map(([x,p])=>`<circle class="cup-fx" data-at="${p}" cx="${x}" cy="${b-h*p*.8+4}" r="2.2" fill="#fff" opacity=".6"/>`).join('');
+  const steam=fx.steam&&hot?`<g class="cup-fx cup-steam" data-at=".25">${[0,1,2].map(i=>`<path d="M${66+i*14},${v.top-6} q-6,-9 0,-17 q6,-8 0,-16"/>`).join('')}</g>`:'';
+  const shine=v.mat==='g'?`<path class="cup-shine" d="M${+v.d.match(/M(\d+)/)[1]+9},${v.top+14} l1,${Math.min(46,h*.45)}"/>`:'';
+  const rim=v.mat==='c'?`<path d="${v.d}" fill="none" stroke="var(--cup-glaze)" stroke-width="7" clip-path="url(#cupr${k})" opacity=".9"/>`:'';
+  return `<svg viewBox="0 0 160 196" width="100%" height="100%" role="img" aria-label="${v.name}" data-h="${h}">
+<defs><clipPath id="cupc${k}"><path d="${v.d}"/></clipPath><clipPath id="cupr${k}"><rect x="0" y="${v.top-4}" width="160" height="9"/></clipPath>
+<linearGradient id="cupg${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${cfg.liquidL}"/><stop offset="1" stop-color="${cfg.liquid}"/></linearGradient></defs>
+<ellipse cx="80" cy="171" rx="52" ry="4" fill="var(--cup-line)" opacity=".12"/>
+${steam}${v.back||''}<path class="cup-body" d="${v.d}"/>
+<g clip-path="url(#cupc${k})"><g class="cup-lq"><rect x="0" y="${b}" width="160" height="${h+30}" fill="url(#cupg${k})"/><path d="M0,${b} L160,${b}" stroke="#fff" stroke-width="2" opacity=".5"/>${float}</g>${fixed}${marks}</g>
+${rim}<path class="cup-ln" d="${v.d}"/>${shine}${v.front||''}
+<text class="cup-label" x="80" y="190" text-anchor="middle"></text></svg>`;
+}
+function cupSetFill(el,fill){
+  const s=el&&el.querySelector('svg');if(!s)return;
+  const h=+s.dataset.h;
+  s.querySelector('.cup-lq').style.transform=`translateY(${-h*fill}px)`;
+  s.querySelectorAll('.cup-tick').forEach(t=>t.classList.toggle('on',fill>=+t.dataset.p-.001));
+  s.querySelectorAll('[data-at]').forEach(e=>e.classList.toggle('off',fill<+e.dataset.at-.001));
+  s.querySelector('.cup-label').textContent=`${Math.round(fill*100)}% filled`;
+}
+function DrinkCup({drinkType,fillLevel,size=220}){
+  const ref=useRef(null);
+  const fill=Math.max(0,Math.min(1,fillLevel||0));
+  const fillRef=useRef(fill);fillRef.current=fill;
+  useEffect(()=>{
+    const el=ref.current;if(!el)return;
+    el.innerHTML=cupMarkup(drinkType);
+    cupSetFill(el,0);
+    const id=requestAnimationFrame(()=>requestAnimationFrame(()=>cupSetFill(el,fillRef.current)));
+    return()=>cancelAnimationFrame(id);
+  },[drinkType]);
+  useEffect(()=>{cupSetFill(ref.current,fill)},[fill]);
+  return <div ref={ref} className="drink-cup mx-auto" style={{width:Math.round(size*160/196),height:size}}/>;
 }
 
 function AvatarDisplay({user,avatarState,logs,size=220}){
