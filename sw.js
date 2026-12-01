@@ -1,6 +1,6 @@
 // Nura service worker: makes the app installable and lets it open offline.
 // Bump CACHE_VERSION whenever you want to force every device to refresh its cache.
-const CACHE_VERSION = 'nura-v6';
+const CACHE_VERSION = 'nura-v7';
 const APP_SHELL = ['./', './index.html', './manifest.json', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 const CDN_HOSTS = ['cdn.tailwindcss.com', 'unpkg.com', 'cdn.jsdelivr.net', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 

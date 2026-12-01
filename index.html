@@ -14,6 +14,23 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Nura">
 <script>
+// Theme: 'light' | 'dark' saved in localStorage, otherwise follow the system setting.
+(function(){
+  var KEY='nura-theme',mq=window.matchMedia('(prefers-color-scheme: dark)');
+  function saved(){try{var v=localStorage.getItem(KEY);return v==='light'||v==='dark'?v:'system'}catch(e){return 'system'}}
+  function apply(){
+    var pref=saved(),dark=pref==='dark'||(pref==='system'&&mq.matches);
+    document.documentElement.classList.toggle('dark',dark);
+    var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',dark?'#111513':'#F2F5F0');
+    var sb=document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');if(sb)sb.setAttribute('content',dark?'black':'default');
+    return pref;
+  }
+  window.nuraTheme={get:saved,set:function(v){try{if(v==='system')localStorage.removeItem(KEY);else localStorage.setItem(KEY,v)}catch(e){}apply();window.dispatchEvent(new Event('nura-theme'))}};
+  (mq.addEventListener?mq.addEventListener('change',apply):mq.addListener(apply));
+  apply();
+})();
+</script>
+<script>
 // PWA: register the service worker and remember the install prompt so the app can offer an Install button
 if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(err=>console.log('Service worker registration failed:',err))})}
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__nuraInstallPrompt=e;window.dispatchEvent(new Event('nura-installable'))});
@@ -25,20 +42,38 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__nu
 <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-tailwind.config={theme:{extend:{colors:{
-  bg:'#F2F5F0',bgWarm:'#F7F5F0',surface:'#FFFFFF',surfaceAlt:'#EDF1EA',
-  border:'#D8DED4',borderLight:'#E8ECE4',
-  ink:'#2A332A',inkSoft:'#4D5A4D',inkMuted:'#8A948A',
-  sage:'#2D4B9A',sageLight:'#E3E8F6',sageDark:'#1B2E66',gold:'#F5C95E',
-  sky:'#5E95B5',skyLight:'#E0EFF7',skyDark:'#3D7595',
-  lav:'#8B7EB5',lavLight:'#ECE8F5',lavDark:'#6A5E95',
-  sand:'#BFB098',sandLight:'#F5F0E5',sandDark:'#9E8E74',
-  physical:'#C49060',mental:'#5E9E74',intellectual:'#5E95B5',creative:'#8B7EB5',
+tailwind.config={darkMode:'class',theme:{extend:{colors:{
+  bg:'rgb(var(--c-bg) / <alpha-value>)',bgWarm:'rgb(var(--c-bgWarm) / <alpha-value>)',surface:'rgb(var(--c-surface) / <alpha-value>)',surfaceAlt:'rgb(var(--c-surfaceAlt) / <alpha-value>)',border:'rgb(var(--c-border) / <alpha-value>)',borderLight:'rgb(var(--c-borderLight) / <alpha-value>)',ink:'rgb(var(--c-ink) / <alpha-value>)',inkSoft:'rgb(var(--c-inkSoft) / <alpha-value>)',inkMuted:'rgb(var(--c-inkMuted) / <alpha-value>)',sage:'rgb(var(--c-sage) / <alpha-value>)',sageLight:'rgb(var(--c-sageLight) / <alpha-value>)',sageDark:'rgb(var(--c-sageDark) / <alpha-value>)',gold:'rgb(var(--c-gold) / <alpha-value>)',sky:'rgb(var(--c-sky) / <alpha-value>)',skyLight:'rgb(var(--c-skyLight) / <alpha-value>)',skyDark:'rgb(var(--c-skyDark) / <alpha-value>)',lav:'rgb(var(--c-lav) / <alpha-value>)',lavLight:'rgb(var(--c-lavLight) / <alpha-value>)',lavDark:'rgb(var(--c-lavDark) / <alpha-value>)',sand:'rgb(var(--c-sand) / <alpha-value>)',sandLight:'rgb(var(--c-sandLight) / <alpha-value>)',sandDark:'rgb(var(--c-sandDark) / <alpha-value>)',physical:'rgb(var(--c-physical) / <alpha-value>)',mental:'rgb(var(--c-mental) / <alpha-value>)',intellectual:'rgb(var(--c-intellectual) / <alpha-value>)',creative:'rgb(var(--c-creative) / <alpha-value>)',
 },fontFamily:{heading:['Fraunces','serif'],body:['Plus Jakarta Sans','sans-serif'],mono:['JetBrains Mono','monospace']}}}}
 </script>
 <style>
+/* ---------- Light / dark theme tokens ---------- */
+:root{color-scheme:light;--c-bg:242 245 240;--c-bgWarm:247 245 240;--c-surface:255 255 255;--c-surfaceAlt:237 241 234;--c-border:216 222 212;--c-borderLight:232 236 228;--c-ink:42 51 42;--c-inkSoft:77 90 77;--c-inkMuted:138 148 138;--c-sage:45 75 154;--c-sageLight:227 232 246;--c-sageDark:27 46 102;--c-gold:245 201 94;--c-sky:94 149 181;--c-skyLight:224 239 247;--c-skyDark:61 117 149;--c-lav:139 126 181;--c-lavLight:236 232 245;--c-lavDark:106 94 149;--c-sand:191 176 152;--c-sandLight:245 240 229;--c-sandDark:158 142 116;--c-physical:196 144 96;--c-mental:94 158 116;--c-intellectual:94 149 181;--c-creative:139 126 181;
+  --p-physical-light:#FBF3EB;--p-mental-light:#E2F0E7;--p-intellectual-light:#E0EFF7;--p-creative-light:#ECE8F5;
+  --nav-glass:rgba(242,245,240,0.88);--scroll-thumb:#C5CFC0;
+  --welcome-bg:linear-gradient(135deg,#E2F0E7 0%,#E0EFF7 30%,#ECE8F5 60%,#F5F0E5 100%);
+  --auth-bg:radial-gradient(circle at top,#fff8dc 0%,#edf1ea 38%,#f2f5f0 100%)}
+html.dark{color-scheme:dark;--c-bg:17 21 19;--c-bgWarm:21 22 19;--c-surface:27 32 29;--c-surfaceAlt:35 42 37;--c-border:53 61 55;--c-borderLight:42 49 44;--c-ink:231 236 229;--c-inkSoft:186 196 184;--c-inkMuted:140 150 142;--c-sage:106 136 219;--c-sageLight:31 42 71;--c-sageDark:186 202 245;--c-gold:245 201 94;--c-sky:127 178 208;--c-skyLight:24 43 53;--c-skyDark:169 207 228;--c-lav:169 156 212;--c-lavLight:37 33 54;--c-lavDark:202 191 236;--c-sand:203 189 165;--c-sandLight:42 38 30;--c-sandDark:220 207 184;--c-physical:214 162 116;--c-mental:116 183 138;--c-intellectual:127 178 208;--c-creative:169 156 212;
+  --p-physical-light:#2E241B;--p-mental-light:#1B2B21;--p-intellectual-light:#182A34;--p-creative-light:#252136;
+  --nav-glass:rgba(17,21,19,0.88);--scroll-thumb:#3A433C;
+  --welcome-bg:linear-gradient(135deg,#14211A 0%,#13222B 30%,#1D1A2B 60%,#221E17 100%);
+  --auth-bg:radial-gradient(circle at top,#2A2614 0%,#18201B 38%,#111513 100%)}
+html.dark .bg-white\/40,html.dark .\!bg-white\/40{background-color:rgb(var(--c-surface) / .4)!important}
+html.dark .bg-white\/60,html.dark .\!bg-white\/60{background-color:rgb(var(--c-surface) / .6)!important}
+html.dark .bg-white\/70,html.dark .\!bg-white\/70{background-color:rgb(var(--c-surface) / .7)!important}
+html.dark .bg-white\/75,html.dark .\!bg-white\/75{background-color:rgb(var(--c-surface) / .75)!important}
+html.dark .bg-white\/80,html.dark .\!bg-white\/80{background-color:rgb(var(--c-surface) / .8)!important}
+html.dark .bg-white\/85,html.dark .\!bg-white\/85{background-color:rgb(var(--c-surface) / .85)!important}
+html.dark .bg-white{background-color:rgb(var(--c-surface))}
+html.dark .border-white\/50,html.dark .border-white\/70,html.dark .hover\:border-white\/70:hover{border-color:rgb(var(--c-border) / .7)}
+html.dark .bg-red-50,html.dark .\!bg-red-50{background-color:rgba(239,68,68,.12)!important}
+html.dark .bg-red-100{background-color:rgba(239,68,68,.2)}
+html.dark .border-red-100,html.dark .\!border-red-100{border-color:rgba(239,68,68,.3)!important}
+html.dark .text-red-600,html.dark .text-red-500{color:#F28B8B}
+html.dark .text-red-400{color:#E07070}
+.theme-toggle{width:32px;height:32px}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Plus Jakarta Sans',sans-serif;background:#F2F5F0;color:#2A332A;overflow-x:hidden}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:rgb(var(--c-bg));color:rgb(var(--c-ink));overflow-x:hidden;transition:background-color .25s ease,color .25s ease}
 
 @keyframes slide-up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
 @keyframes fade-in{from{opacity:0}to{opacity:1}}
@@ -60,12 +95,12 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:#F2F5F0;color:#2A332A
 .animate-float{animation:float 6s ease-in-out infinite}
 .loading-leaf{animation:breathe 1.8s ease-in-out infinite}
 
-.glass-nav{background:rgba(242,245,240,0.88);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid #D8DED4}
+.glass-nav{background:var(--nav-glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid rgb(var(--c-border))}
 .nav-active{position:relative}
-.nav-active::after{content:'';position:absolute;bottom:-2px;left:50%;transform:translateX(-50%);width:5px;height:5px;border-radius:50%;background:#2D4B9A}
+.nav-active::after{content:'';position:absolute;bottom:-2px;left:50%;transform:translateX(-50%);width:5px;height:5px;border-radius:50%;background:rgb(var(--c-sage))}
 .ring-progress{transform:rotate(-90deg);transform-origin:50% 50%}
 
-.welcome-bg{background:linear-gradient(135deg,#E2F0E7 0%,#E0EFF7 30%,#ECE8F5 60%,#F5F0E5 100%)}
+.welcome-bg{background:var(--welcome-bg)}
 .welcome-orb{position:absolute;border-radius:50%;filter:blur(40px);animation:orb-pulse 8s ease-in-out infinite}
 .hero-sun{position:relative;width:112px;height:112px;margin:0 auto 1.25rem;display:grid;place-items:center}
 .hero-sun-core{position:relative;width:60px;height:60px;border-radius:9999px;background:radial-gradient(circle at 30% 30%,#fff7d6 0%,#f7d57a 38%,#e8ae44 72%,#d6852f 100%);box-shadow:0 0 0 10px rgba(255,241,190,0.2),0 0 32px rgba(232,174,68,0.4),0 0 70px rgba(255,214,122,0.45);animation:breathe 5s ease-in-out infinite}
@@ -79,9 +114,9 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:#F2F5F0;color:#2A332A
 .hero-sun-core{z-index:1}
 .starry{background-color:#1F3A78;background-image:radial-gradient(circle at 18% 30%,rgba(255,255,255,.85) 0 1px,transparent 1.5px),radial-gradient(circle at 72% 22%,rgba(255,240,200,.9) 0 1px,transparent 1.5px),radial-gradient(circle at 86% 70%,rgba(255,255,255,.7) 0 .8px,transparent 1.3px),radial-gradient(circle at 40% 78%,rgba(255,255,255,.6) 0 .8px,transparent 1.3px),radial-gradient(circle at 58% 48%,rgba(255,236,180,.55) 0 .7px,transparent 1.2px),radial-gradient(ellipse at 50% 0%,#3557A8 0%,#1F3A78 55%,#14285A 100%)}
 .starry:hover{filter:brightness(1.08)}
-.auth-shell{background:radial-gradient(circle at top,#fff8dc 0%,#edf1ea 38%,#f2f5f0 100%)}
+.auth-shell{background:var(--auth-bg)}
 
-::-webkit-scrollbar{width:3px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:#C5CFC0;border-radius:3px}
+::-webkit-scrollbar{width:3px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--scroll-thumb);border-radius:3px}
 </style>
 </head>
 <body>
@@ -120,10 +155,10 @@ function clearGuestState(){try{localStorage.removeItem(GUEST_KEY)}catch{}}
 const sb=AUTH_READY?window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,flowType:'pkce'}}):null;
 
 const PCFG={
-  physical:{name:'Physical',icon:'🔥',color:'#C49060',light:'#FBF3EB',lightHex:'#FBF3EB'},
-  mental:{name:'Mental',icon:'🌿',color:'#5E9E74',light:'#E2F0E7',lightHex:'#E2F0E7'},
-  intellectual:{name:'Intellectual',icon:'📘',color:'#5E95B5',light:'#E0EFF7',lightHex:'#E0EFF7'},
-  creative:{name:'Creative',icon:'💜',color:'#8B7EB5',light:'#ECE8F5',lightHex:'#ECE8F5'},
+  physical:{name:'Physical',icon:'🔥',color:'#C49060',light:'var(--p-physical-light)',lightHex:'#FBF3EB'},
+  mental:{name:'Mental',icon:'🌿',color:'#5E9E74',light:'var(--p-mental-light)',lightHex:'#E2F0E7'},
+  intellectual:{name:'Intellectual',icon:'📘',color:'#5E95B5',light:'var(--p-intellectual-light)',lightHex:'#E0EFF7'},
+  creative:{name:'Creative',icon:'💜',color:'#8B7EB5',light:'var(--p-creative-light)',lightHex:'#ECE8F5'},
 };
 const PILLARS=['physical','mental','intellectual','creative'];
 
@@ -743,6 +778,17 @@ function AvatarDisplay({user,avatarState,logs,size=220}){
 // ============================================================
 // UI COMPONENTS
 // ============================================================
+function ThemeToggle(){
+  const[pref,setPref]=useState(()=>window.nuraTheme?.get()||'system');
+  useEffect(()=>{const on=()=>setPref(window.nuraTheme.get());window.addEventListener('nura-theme',on);return()=>window.removeEventListener('nura-theme',on)},[]);
+  const next={system:'light',light:'dark',dark:'system'}[pref];
+  const icon={
+    system:<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>,
+    light:<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>,
+    dark:<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>}[pref];
+  const label={system:'Theme: matches your device',light:'Theme: light',dark:'Theme: dark'}[pref];
+  return<button onClick={()=>window.nuraTheme.set(next)} title={`${label} (tap to change)`} aria-label={`${label}. Tap to change.`} className="theme-toggle shrink-0 rounded-xl bg-surfaceAlt hover:bg-sageLight border border-border text-inkSoft flex items-center justify-center text-sm transition-all">{icon}</button>;
+}
 function Btn({children,onClick,variant='primary',size='md',className='',disabled=false}){
   const base='font-semibold rounded-2xl transition-all duration-200 active:scale-[0.97] disabled:opacity-40 disabled:cursor-not-allowed';
   const sz={sm:'px-4 py-2 text-sm',md:'px-6 py-3 text-sm',lg:'px-8 py-3.5 text-base'};
@@ -764,7 +810,7 @@ function LegalModal({open,onClose,doc}){
 function GlowRing({score,size=72}){
   const r=(size-12)/2,c=2*Math.PI*r,off=c*(1-score/100);
   return(<div className="relative inline-flex items-center justify-center" style={{width:size,height:size}}>
-    <svg width={size} height={size} className="ring-progress"><circle cx={size/2} cy={size/2} r={r} fill="none" stroke="#D8DED4" strokeWidth="5"/><circle cx={size/2} cy={size/2} r={r} fill="none" stroke="#2D4B9A" strokeWidth="5" strokeDasharray={c} strokeDashoffset={off} strokeLinecap="round" style={{transition:'stroke-dashoffset 1s ease'}}/></svg>
+    <svg width={size} height={size} className="ring-progress"><circle cx={size/2} cy={size/2} r={r} fill="none" style={{stroke:'rgb(var(--c-border))'}} strokeWidth="5"/><circle cx={size/2} cy={size/2} r={r} fill="none" stroke="#2D4B9A" strokeWidth="5" strokeDasharray={c} strokeDashoffset={off} strokeLinecap="round" style={{transition:'stroke-dashoffset 1s ease'}}/></svg>
     <div className="absolute inset-0 flex flex-col items-center justify-center"><span className="font-mono font-bold text-base text-ink">{score}</span></div></div>);
 }
 function XPPopup({xp,visible}){if(!visible)return null;return<div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 font-mono font-bold text-xl text-sage animate-xp-pop pointer-events-none">+{xp} XP <MiniOrbit size={22} className="-mt-1"/></div>}
@@ -792,7 +838,7 @@ function StarterPlanCard({plan,dayIndex=0,logs=[],compact=false}){
       </div>
       {/* Progress dots */}
       <div className="flex gap-1 mb-3">{plan.map((item,i)=>(
-        <div key={i} className="flex-1 h-1.5 rounded-full transition-all" style={{background:i<=currentDay?(dayDone[i]?PCFG[item.pillar].color:PCFG[item.pillar].light):'#E8ECE4'}}/>
+        <div key={i} className="flex-1 h-1.5 rounded-full transition-all" style={{background:i<=currentDay?(dayDone[i]?PCFG[item.pillar].color:PCFG[item.pillar].light):'rgb(var(--c-borderLight))'}}/>
       ))}</div>
       <div className="space-y-1.5">
         {plan.slice(0,compact?3:7).map((item,i)=>{
@@ -1168,7 +1214,7 @@ function Onboarding({onComplete,onBack}){
         {PILLARS.map(p=>{
           const active=depleted.includes(p),cfg=PCFG[p];
           return(
-            <button key={p} onClick={()=>toggleDepleted(p)} className={`rounded-2xl p-4 text-left border transition-all ${active?'shadow-sm scale-[1.01]':'bg-surface hover:border-sage/30'}`} style={{borderColor:active?cfg.color:'#D8DED4',background:active?cfg.light:'#FFFFFF'}}>
+            <button key={p} onClick={()=>toggleDepleted(p)} className={`rounded-2xl p-4 text-left border transition-all ${active?'shadow-sm scale-[1.01]':'bg-surface hover:border-sage/30'}`} style={{borderColor:active?cfg.color:'rgb(var(--c-border))',background:active?cfg.light:'rgb(var(--c-surface))'}}>
               <div className="flex items-center gap-2 mb-2"><span className="text-lg">{cfg.icon}</span><span className="font-semibold text-sm text-ink">{cfg.name}</span></div>
               <p className="text-[11px] text-inkMuted">{getUnlockCopy(p)}</p>
             </button>
@@ -1269,7 +1315,7 @@ function Dashboard({state,dispatch,onChangeCup}){
       <div className="mb-4">
         <h2 className="font-heading font-bold text-sm text-ink mb-2">Today's Pillars</h2>
         <div className="grid grid-cols-4 gap-2">{PILLARS.map(p=>{const c=PCFG[p];const done=tPillars.has(p);const cnt=tLogs.filter(l=>l.pillar===p).length;const sk=streaks[p]?.current||0;
-          return(<button key={p} onClick={()=>dispatch({type:'SET_VIEW',view:'log',logPillar:p})} className={`rounded-xl p-3 text-center transition-all border active:scale-[0.97] ${done?'shadow-sm':''}`} style={{background:done?c.light:'white',borderColor:done?c.color+'30':'#D8DED4'}}>
+          return(<button key={p} onClick={()=>dispatch({type:'SET_VIEW',view:'log',logPillar:p})} className={`rounded-xl p-3 text-center transition-all border active:scale-[0.97] ${done?'shadow-sm':''}`} style={{background:done?c.light:'rgb(var(--c-surface))',borderColor:done?c.color+'30':'rgb(var(--c-border))'}}>
             <span className="text-lg block mb-1">{c.icon}</span><p className="text-[10px] font-semibold text-ink">{c.name}</p><p className="text-[9px] text-inkMuted mt-0.5">{cnt>0?`${cnt} done`:'—'}</p>{sk>0&&<p className="text-[9px] font-mono mt-0.5" style={{color:c.color}}>{sk}d</p>}
           </button>)
         })}</div>
@@ -1410,7 +1456,7 @@ function PieChart({data,size=200}){
   return(
     <div className="flex flex-col items-center gap-3">
       <svg viewBox={`0 0 ${size} ${size}`} width={size} height={size}>
-        {slices.map((s,i)=><path key={i} d={s.path} fill={s.color} stroke="white" strokeWidth="2"/>)}
+        {slices.map((s,i)=><path key={i} d={s.path} fill={s.color} style={{stroke:'rgb(var(--c-surface))'}} strokeWidth="2"/>)}
       </svg>
       <div className="flex flex-wrap justify-center gap-2">
         {slices.filter(s=>s.pct>0).map((s,i)=>(
@@ -1441,7 +1487,7 @@ function ActivityTrendChart({logs}){
         {l7.map((day,i)=>(
           <div key={i} className="flex-1 flex flex-col items-center gap-1">
             <div className="w-full flex items-end justify-center" style={{height:`${chartH}px`}}>
-              <div className="w-full rounded-t-lg transition-all" style={{height:`${(day.count/maxCount)*chartH}px`,background:'#2D4B9A',minHeight:day.count>0?'8px':'1px',opacity:day.count>0?1:0.2}}/>
+              <div className="w-full rounded-t-lg transition-all" style={{height:`${(day.count/maxCount)*chartH}px`,background:'rgb(var(--c-sage))',minHeight:day.count>0?'8px':'1px',opacity:day.count>0?1:0.2}}/>
             </div>
             <div className="text-center">
               <p className="text-[9px] font-semibold text-ink">{day.count}</p>
@@ -1903,6 +1949,8 @@ function App(){
           <p className="font-heading text-2xl font-bold text-ink">Nura</p>
           <p className="text-[11px] text-inkMuted mt-1">{sessionUser?.email||'Guest · today only'}</p>
         </div>
+        <div className="flex items-center gap-2 flex-wrap justify-end">
+        <ThemeToggle/>
         {installEvt&&!isStandalone&&<button onClick={handleInstall} className="shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/80 border border-border hover:border-sage/40 text-xs text-inkSoft font-medium transition-all"><span className="text-[11px]">⤓</span>Install app</button>}
         {isGuest?<div className="flex items-center gap-2 flex-wrap justify-end">
           {AUTH_READY&&<button onClick={()=>requireAccount('')} className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sage text-white text-xs font-medium hover:opacity-90 transition-all">
@@ -1920,6 +1968,7 @@ function App(){
             Sign out
           </button>
         </div>}
+        </div>
       </header>
       <div className="max-w-lg mx-auto px-4 pb-24">
         {state.errorMessage&&<Card className="mb-4 !bg-red-50 !border-red-100"><div className="flex items-start justify-between gap-3"><p className="text-sm text-red-600">{state.errorMessage}</p><button onClick={()=>dispatch({type:'CLEAR_ERROR'})} className="text-red-400 text-xs">✕</button></div></Card>}
